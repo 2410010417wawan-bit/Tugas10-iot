@@ -1,0 +1,387 @@
+[
+ {
+  "id": "tab_iot",
+  "type": "tab",
+  "label": "Penugasan 10 - Relay, PWM & Suhu",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "broker",
+  "type": "mqtt-broker",
+  "name": "Mosquitto Lokal",
+  "broker": "localhost",
+  "port": "1883",
+  "clientid": "NodeRED-2210010001",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true
+ },
+ {
+  "id": "tab_dash",
+  "type": "ui_tab",
+  "name": "IoT Dashboard",
+  "icon": "dashboard",
+  "order": 1,
+  "disabled": false,
+  "hidden": false
+ },
+ {
+  "id": "base_ui",
+  "type": "ui_base",
+  "theme": {
+   "name": "theme-light",
+   "lightTheme": {
+    "default": "#0094CE",
+    "baseColor": "#0094CE",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+    "edited": false
+   },
+   "darkTheme": {
+    "default": "#097479",
+    "baseColor": "#097479",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+    "edited": false
+   },
+   "customTheme": {
+    "name": "Untitled Theme 1",
+    "default": "#4B7930",
+    "baseColor": "#4B7930",
+    "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+   },
+   "themeState": {
+    "base-color": {
+     "default": "#0094CE",
+     "value": "#0094CE",
+     "edited": false
+    },
+    "page-titlebar-backgroundColor": {
+     "value": "#0094CE",
+     "edited": false
+    },
+    "page-backgroundColor": {
+     "value": "#fafafa",
+     "edited": false
+    },
+    "page-sidebar-backgroundColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "group-textColor": {
+     "value": "#1bbfff",
+     "edited": false
+    },
+    "group-borderColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "group-backgroundColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "widget-textColor": {
+     "value": "#111111",
+     "edited": false
+    },
+    "widget-backgroundColor": {
+     "value": "#0094ce",
+     "edited": false
+    },
+    "widget-borderColor": {
+     "value": "#ffffff",
+     "edited": false
+    },
+    "base-font": {
+     "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+    }
+   },
+   "angularTheme": {
+    "primary": "indigo",
+    "accents": "blue",
+    "warn": "red",
+    "background": "grey",
+    "palette": "light"
+   }
+  },
+  "site": {
+   "name": "Node-RED Dashboard",
+   "hideToolbar": "false",
+   "allowSwipe": "false",
+   "lockMenu": "false",
+   "allowTempTheme": "true",
+   "dateFormat": "DD/MM/YYYY",
+   "sizes": {
+    "sx": 48,
+    "sy": 48,
+    "gx": 6,
+    "gy": 6,
+    "cx": 6,
+    "cy": 6,
+    "px": 0,
+    "py": 0
+   }
+  }
+ },
+ {
+  "id": "grp_mon",
+  "type": "ui_group",
+  "name": "Monitoring Suhu",
+  "tab": "tab_dash",
+  "order": 1,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "grp_ctl",
+  "type": "ui_group",
+  "name": "Kontrol Aktuator",
+  "tab": "tab_dash",
+  "order": 2,
+  "disp": true,
+  "width": "6",
+  "collapse": false
+ },
+ {
+  "id": "mqtt_in_suhu",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "Suhu dari perangkat",
+  "topic": "iot/2210010001/sensor/suhu",
+  "qos": "0",
+  "datatype": "auto",
+  "broker": "broker",
+  "x": 170,
+  "y": 80,
+  "wires": [
+   [
+    "fn_parse"
+   ]
+  ]
+ },
+ {
+  "id": "fn_parse",
+  "type": "function",
+  "z": "tab_iot",
+  "name": "Parse Float",
+  "func": "msg.payload = parseFloat(msg.payload);\nreturn msg;",
+  "outputs": 1,
+  "x": 380,
+  "y": 80,
+  "wires": [
+   [
+    "gauge",
+    "chart"
+   ]
+  ]
+ },
+ {
+  "id": "gauge",
+  "type": "ui_gauge",
+  "z": "tab_iot",
+  "name": "Gauge Suhu",
+  "group": "grp_mon",
+  "order": 1,
+  "width": "6",
+  "height": "4",
+  "gtype": "gage",
+  "title": "Suhu (\u00b0C)",
+  "label": "\u00b0C",
+  "format": "{{value}}",
+  "min": 0,
+  "max": 50,
+  "colors": [
+   "#00b500",
+   "#e6e600",
+   "#ca3838"
+  ],
+  "seg1": "",
+  "seg2": "",
+  "x": 600,
+  "y": 60,
+  "wires": []
+ },
+ {
+  "id": "chart",
+  "type": "ui_chart",
+  "z": "tab_iot",
+  "name": "Grafik Suhu",
+  "group": "grp_mon",
+  "order": 2,
+  "width": "6",
+  "height": "3",
+  "label": "Riwayat Suhu",
+  "chartType": "line",
+  "legend": "false",
+  "xformat": "HH:mm:ss",
+  "interpolate": "linear",
+  "nodata": "Menunggu data...",
+  "dot": false,
+  "ymin": "20",
+  "ymax": "35",
+  "removeOlder": "5",
+  "removeOlderPoints": "",
+  "removeOlderUnit": "60",
+  "cutout": 0,
+  "useOneColor": false,
+  "colors": [
+   "#1f77b4",
+   "#aec7e8",
+   "#ff7f0e",
+   "#2ca02c",
+   "#98df8a",
+   "#d62728",
+   "#ff9896",
+   "#9467bd",
+   "#c5b0d5"
+  ],
+  "outputs": 1,
+  "useDifferentColor": false,
+  "x": 600,
+  "y": 110,
+  "wires": [
+   []
+  ]
+ },
+ {
+  "id": "sw_relay",
+  "type": "ui_switch",
+  "z": "tab_iot",
+  "name": "Switch Relay",
+  "label": "Relay (GPIO 26)",
+  "tooltip": "Klik untuk ON/OFF",
+  "group": "grp_ctl",
+  "order": 1,
+  "width": "6",
+  "height": "1",
+  "passthru": false,
+  "decouple": "false",
+  "topic": "iot/2210010001/aktuator/relay",
+  "topicType": "str",
+  "style": "",
+  "onvalue": "ON",
+  "onvalueType": "str",
+  "onicon": "",
+  "oncolor": "",
+  "offvalue": "OFF",
+  "offvalueType": "str",
+  "officon": "",
+  "offcolor": "",
+  "animate": true,
+  "x": 160,
+  "y": 200,
+  "wires": [
+   [
+    "mqtt_out"
+   ]
+  ]
+ },
+ {
+  "id": "sl_pwm",
+  "type": "ui_slider",
+  "z": "tab_iot",
+  "name": "Slider PWM",
+  "label": "PWM LED (GPIO 2)",
+  "tooltip": "",
+  "group": "grp_ctl",
+  "order": 2,
+  "width": "6",
+  "height": "1",
+  "passthru": false,
+  "outs": "end",
+  "topic": "iot/2210010001/aktuator/pwm",
+  "topicType": "str",
+  "min": 0,
+  "max": 255,
+  "step": 1,
+  "className": "",
+  "x": 160,
+  "y": 260,
+  "wires": [
+   [
+    "mqtt_out"
+   ]
+  ]
+ },
+ {
+  "id": "mqtt_out",
+  "type": "mqtt out",
+  "z": "tab_iot",
+  "name": "Kirim Perintah",
+  "topic": "",
+  "qos": "0",
+  "retain": "false",
+  "broker": "broker",
+  "x": 420,
+  "y": 230,
+  "wires": []
+ },
+ {
+  "id": "mqtt_in_srelay",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "Status relay",
+  "topic": "iot/2210010001/status/relay",
+  "qos": "0",
+  "datatype": "auto",
+  "broker": "broker",
+  "x": 150,
+  "y": 340,
+  "wires": [
+   [
+    "txt_relay"
+   ]
+  ]
+ },
+ {
+  "id": "txt_relay",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_ctl",
+  "order": 3,
+  "width": "6",
+  "height": "1",
+  "name": "Status Relay",
+  "label": "Status Relay",
+  "format": "{{msg.payload}}",
+  "layout": "row-spread",
+  "x": 400,
+  "y": 340,
+  "wires": []
+ },
+ {
+  "id": "mqtt_in_spwm",
+  "type": "mqtt in",
+  "z": "tab_iot",
+  "name": "Status PWM",
+  "topic": "iot/2210010001/status/pwm",
+  "qos": "0",
+  "datatype": "auto",
+  "broker": "broker",
+  "x": 150,
+  "y": 400,
+  "wires": [
+   [
+    "txt_pwm"
+   ]
+  ]
+ },
+ {
+  "id": "txt_pwm",
+  "type": "ui_text",
+  "z": "tab_iot",
+  "group": "grp_ctl",
+  "order": 4,
+  "width": "6",
+  "height": "1",
+  "name": "Status PWM",
+  "label": "Nilai PWM Aktual",
+  "format": "{{msg.payload}} / 255",
+  "layout": "row-spread",
+  "x": 400,
+  "y": 400,
+  "wires": []
+ }
+]
